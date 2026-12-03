@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ketch-Tech | PC · Tablet · Phone Repair & AI/Robotics</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ===== RESET & GLOBAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        html {
+            font-size: 120%;
+        }
+
+        body {
+            background-color: #0a1f0e;
+            background-image: radial-gradient(circle at 10% 30%, #1f3b1f 0%, #0a1f0e 90%);
+            color: #e0f0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ===== LEAF CANVAS (sensory forest movement) ===== */
+        #leaf-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;  /* allow clicking through to content */
+            z-index: 2;
+        }
+
+        /* ===== MAIN CONTENT WRAPPER (above canvas) ===== */
+        .content {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+            background: transparent;
+            pointer-events: auto;  /* ensure links/buttons work */
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            padding: 0.8rem 0 1.2rem 0;
+            border-bottom: 2px solid #4e8b4e;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(3px);
+            background: rgba(10, 31, 15, 0.65);
+            border-radius: 0 0 30px 30px;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .logo h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #b8e6b8;
+            text-shadow: 4px 4px 0 #1a3a1a, 0 0 20px #7fbf7f;
+            line-height: 1.1;
+        }
+
+        .logo h1 i {
+            color: #a3d9a3;
+            margin-right: 8px;
+        }
+
+        .logo .subhead {
+            font-size: 0.9rem;
+            color: #b0d0b0;
+            letter-spacing: 1px;
+            font-style: italic;
+            margin-top: -6px;
+        }
+
+        .phone-cta {
+            background: #1e4a1e;
+            padding: 0.7rem 1.8rem;
+            border-radius: 60px;
+            border: 2px solid #6f9f6f;
+            box-shadow: 0 0 15px #3d7a3d;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .phone-cta a {
+            color: #f0f7f0;
+            text-decoration: none;
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .phone-cta a i {
+            font-size: 1.8rem;
+            color: #b1e0b1;
+            text-shadow: 0 0 8px #a3d9a3;
+        }
+
+        .phone-cta:hover {
+            background: #2b662b;
+            box-shadow: 0 0 25px #7fbf7f;
+            border-color: #b1e0b1;
+            transform: scale(1.02);
+        }
+
+        .phone-cta a:hover {
+            color: white;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* ===== MAIN TITLE / HERO ===== */
+        .hero {
+            text-align: center;
+            margin: 1.5rem 0 2.5rem 0;
+            background: rgba(20, 45, 20, 0.45);
+            padding: 2.2rem 2rem;
+            border-radius: 60px 20px 60px 20px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero h2 {
+            font-size: 3.2rem;
+            color: #d0f0d0;
+            text-shadow: 0 0 20px #3a6e3a, 2px 2px 0 #0f2f0f;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            color: #c8e6c8;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        .hero .highlight {
+            background: #2e5a2e;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #e0ffe0;
+            border: 1px solid #8fc08f;
+        }
+
+        /* ===== SERVICE GRID / CARDS ===== */
+        .services {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0 2.5rem 0;
+        }
+
+        .card {
+            background: rgba(22, 52, 22, 0.85);
+            backdrop-filter: blur(5px);
+            padding: 2rem 1.5rem;
+            border-radius: 40px 20px 40px 20px;
+            border: 2px solid #3b6e3b;
+            box-shadow: 0 15px 25px -8px #030f03;
+            transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+            display: flex;
+            flex-direction: column;
+            color: #dff0df;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: #8fc08f;
+            box-shadow: 0 20px 30px -5px #1f3f1f;
+        }
+
+        .card i {
+            font-size: 2.8rem;
+            color: #a3d9a3;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 12px #3d8b3d;
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.75rem;
+            color: #c8f0c8;
+        }
+
+        .card p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #c0ddc0;
+        }
+
+        .card ul {
+            margin-top: 1rem;
+            list-style: none;
+        }
+
+        .card li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card li i.fa-check-circle {
+            font-size: 1rem;
+            color: #6fbf6f;
+            margin-bottom: 0;
+        }
+
+        /* ===== PRICING / POLICY SECTION ===== */
+        .pricing-policy {
+            background: rgba(12, 34, 12, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 2.5rem 2rem;
+            border-radius: 60px 20px 60px 20px;
+            border: 2px solid #4e8b4e;
+            margin: 2rem 0 2rem 0;
+            box-shadow: 0 15px 25px -5px #021002;
+        }
+
+        .pricing-policy h2 {
+            font-size: 2.2rem;
+            color: #b8e6b8;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .policy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .policy-item {
+            background: #1b3a1b;
+            padding: 1.5rem 1.5rem;
+            border-radius: 30px 10px 30px 10px;
+            border-left: 6px solid #7fbf7f;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.4);
+        }
+
+        .policy-item .big-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #b1e0b1;
+            text-shadow: 0 0 10px #3f7f3f;
+        }
+
+        .policy-item p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: #d0e8d0;
+        }
+
+        .policy-item small {
+            display: block;
+            margin-top: 8px;
+            color: #aacfaa;
+            font-size: 0.9rem;
+        }
+
+        .refund-note {
+            background: #1d4a1d;
+            padding: 1rem 1.8rem;
+            border-radius: 40px;
+            margin-top: 1.8rem;
+            border: 1px dashed #8fc08f;
+            font-weight: 500;
+            color: #e0ffe0;
+            font-size: 1.15rem;
+        }
+
+        /* ===== EXCLUSIONS SMALL PRINT ===== */
+        .exclusions {
+            font-size: 0.95rem;
+            letter-spacing: 0.4px;
+            color: #aabfaa;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 1.2rem 2rem;
+            border-radius: 50px;
+            margin: 1.5rem 0 1rem 0;
+            border-left: 6px solid #b55a5a;
+            text-align: center;
+            line-height: 1.7;
+            backdrop-filter: blur(2px);
+        }
+
+        .exclusions i {
+            color: #d97a7a;
+            margin-right: 8px;
+        }
+
+        /* ===== AI & ROBOTICS HIGHLIGHT ===== */
+        .ai-robotics {
+            background: linear-gradient(145deg, #183818, #0d260d);
+            border-radius: 60px 20px 60px 20px;
+            padding: 2.5rem 2rem;
+            margin: 2rem 0 2rem 0;
+            border: 2px solid #5a9e5a;
+            box-shadow: 0 0 25px #1f4a1f;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .ai-robotics .text {
+            flex: 2;
+            min-width: 260px;
+        }
+
+        .ai-robotics h2 {
+            font-size: 2.2rem;
+            color: #c0f0c0;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ai-robotics p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #c8e6c8;
+        }
+
+        .ai-robotics .icon {
+            font-size: 4.5rem;
+            color: #a3d9a3;
+            text-shadow: 0 0 25px #7fbf7f;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            margin-top: 2rem;
+            padding: 1.5rem 0 0.8rem 0;
+            text-align: center;
+            border-top: 2px solid #3b6e3b;
+            color: #b8d0b8;
+            font-size: 0.95rem;
+            background: rgba(6, 20, 6, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 30px 30px 0 0;
+        }
+
+        footer .phone-footer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #c8f0c8;
+            margin: 0.5rem 0;
+        }
+
+        footer .phone-footer i {
+            margin-right: 8px;
+            color: #a3d9a3;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 700px) {
+            .content { padding: 0.8rem; }
+            .logo h1 { font-size: 2.2rem; }
+            .phone-cta a { font-size: 1.2rem; }
+            .hero h2 { font-size: 2.2rem; }
+            .hero p { font-size: 1.1rem; }
+            .hero { padding: 1.5rem 1rem; }
+            .exclusions { font-size: 0.9rem; padding: 1rem; }
+            .ai-robotics h2 { font-size: 1.8rem; }
+        }
+
+        @media (max-width: 480px) {
+            .logo h1 { font-size: 1.8rem; }
+            .phone-cta { padding: 0.4rem 1rem; }
+            .phone-cta a { font-size: 1rem; gap: 6px; }
+            .phone-cta a i { font-size: 1.2rem; }
+            .policy-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== interactive leaf effect with pointer-events ===== */
+        .leaf-interactive {
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS for animated forest leaves (sensory) -->
+    <canvas id="leaf-canvas"></canvas>
+
+    <!-- MAIN CONTENT (above canvas) -->
+    <div class="content">
+
+        <!-- HEADER with logo & phone -->
+        <header>
+            <div class="logo">
+                <h1><i class="fas fa-leaf"></i> Ketch-Tech</h1>
+                <div class="subhead">Sustainable Technology</div>
+            </div>
+            <div class="header-actions">
+                <div class="phone-cta">
+                    <a href="tel:+19072206717">
+                        <i class="fas fa-phone-alt"></i> 907-220-6717
+                    </a>
+                </div>
+                <div class="phone-cta book-cta">
+                    <a href="https://jim.com/a/ketchtech">
+                        <i class="fas fa-calendar-check"></i> Book Now
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO / CALL TO ACTION -->
+        <div class="hero">
+            <h2>We Come To You!</h2>
+            <p>
+                <i class="fas fa-tree" style="color: #a3d9a3; margin-right: 8px;"></i>
+                ··Phone · Laptop · PC · Tablet : REPAIR ::
+                <i class="fas fa-tree" style="color: #a3d9a3; margin-left: 8px;"></i>
+            </p>
+            <div class="highlight">
+                only <i class="fas fa-hand-holding-usd"></i> $150 per device
+            </div>
+        </div>
+
+        <!-- SERVICE CARDS -->
+        <div class="services">
+            <div class="card">
+                <i class="fas fa-laptop"></i>
+                <h3>PC & Laptop</h3>
+                <p>Hardware & software fixes, virus removal, upgrades, diagnostics, and full repairs. We stay until it's solved.</p>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Screen replacement</li>
+                    <li><i class="fas fa-check-circle"></i> OS recovery & tune‑ups</li>
+                    <li><i class="fas fa-check-circle"></i> Data backup & migration</li>
+                </ul>
+            </div>
+            <div class="card">
+                <i class="fas fa-tablet-alt"></i>
+                <h3>Tablet & Phone</h3>
+                <p>Broken screens, battery swaps, charging ports, software issues, and more. All major brands.</p>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> iPhone / iPad / Android</li>
+                    <li><i class="fas fa-check-circle"></i> Water damage treatment</li>
+                    <li><i class="fas fa-check-circle"></i> Same‑day service often</li>
+                </ul>
+            </div>
+            <div class="card">
+                <i class="fas fa-robot"></i>
+                <h3>AI & Robotics</h3>
+                <p>Artificial Intelligence software and robotics consultancy. From automation to custom AI models.</p>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> AI integration & consulting</li>
+                    <li><i class="fas fa-check-circle"></i> Robotics prototyping</li>
+                    <li><i class="fas fa-check-circle"></i> Smart device programming</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PRICING / POLICY (clear & simple) -->
+        <div class="pricing-policy">
+            <h2><i class="fas fa-handshake"></i> Service Call Policy</h2>
+            <div class="policy-grid">
+                <div class="policy-item">
+                    <div class="big-number">$150</div>
+                    <p>Per device. Covers the service call and diagnostic, including a $50 non‑refundable diagnostic fee.</p>
+                    <small><i class="fas fa-clock"></i> Technician stays as long as needed</small>
+                    <small><i class="fas fa-tools"></i> Time & expertise</small>
+                    <small><i class="fas fa-undo-alt"></i> No fix? You get $100 back</small>
+                </div>
+            </div>
+            <div class="refund-note">
+                <i class="fas fa-check-circle" style="color: #b1e0b1;"></i>
+                <strong>Our promise:</strong> If we can't solve the problem, you get $100 of your $150 back — we keep only the $50 diagnostic fee. No hidden charges.
+            </div>
+        </div>
+
+        <!-- AI & ROBOTICS CONSULTANCY HIGHLIGHT -->
+        <div class="ai-robotics">
+            <div class="text">
+                <h2><i class="fas fa-microchip"></i> AI & Robotics Consultancy</h2>
+                <p>We also provide <strong>Artificial Intelligence software</strong> and <strong>Robotics consultancy</strong> for businesses and makers. From concept to deployment, our experts help you integrate smart solutions. Ask us during your service call.</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-android"></i> <i class="fas fa-brain"></i>
+            </div>
+        </div>
+
+        <!-- SMALL PRINT EXCLUSIONS -->
+        <div class="exclusions">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Please note — we do NOT offer:</strong> Smart TV, Movies or theater, streaming or movie subscription, cable TV or satellite TV service.
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <div>Ketch-Tech — rooted in the Tongass, wired for repair.</div>
+            <div class="phone-footer">
+                <i class="fas fa-phone-alt"></i> 907-220-6717
+            </div>
+            <div style="font-size: 0.85rem; margin-top: 4px;">
+                <a href="mailto:KetchTech99901@gmail.com" style="color: #c8f0c8; text-decoration: none;"><i class="fas fa-envelope"></i> KetchTech99901@gmail.com</a>
+            </div>
+            <div style="font-size: 0.9rem; margin-top: 10px; opacity: 0.8;">
+                <i class="fas fa-tree"></i> Service calls only · PC, Tablet, Phone · AI & Robotics consultancy
+            </div>
+        </footer>
+
+    </div> <!-- end .content -->
+
+    <!-- JAVASCRIPT: INTERACTIVE FOREST LEAVES (sensory, moving, reacts to pointer) -->
+    <script>
+        (function() {
+            const canvas = document.getElementById('leaf-canvas');
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let leaves = [];
+            const LEAF_COUNT = 45;   // enough for sensory feel, not too many
+
+            // mouse position for gentle interaction
+            let mouse = { x: -1000, y: -1000, active: false };
+
+            // leaf colors — forest greens, moss, autumn hints
+            const leafColors = [
+                '#6b8e4c', '#7fa05a', '#4f7a3a', '#3d6b2b', '#9bbf7a',
+                '#b0cf8a', '#5a7d42', '#2f5622', '#a7c97a', '#8bb86b',
+                '#d4b87a', // occasional autumn hint
+                '#8fbc8f', '#a2c88a', '#6a994e', '#386641'
+            ];
+
+            // ----- resize handler -----
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            }
+
+            // ----- create leaves -----
+            function initLeaves() {
+                leaves = [];
+                for (let i = 0; i < LEAF_COUNT; i++) {
+                    leaves.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        size: 10 + Math.random() * 22,        // base leaf size
+                        speedX: (Math.random() - 0.5) * 0.6,  // gentle drift
+                        speedY: (Math.random() - 0.2) * 0.5 + 0.2, // slight downward bias
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.02,
+                        color: leafColors[Math.floor(Math.random() * leafColors.length)],
+                        // shape variation: 0 = oval, 1 = maple-ish, 2 = long leaf
+                        shape: Math.floor(Math.random() * 3),
+                        phase: Math.random() * 100, // for subtle wobble
+                        opacity: 0.7 + Math.random() * 0.3,
+                    });
+                }
+            }
+
+            // ----- draw a single leaf (with shape variety) -----
+            function drawLeaf(leaf) {
+                ctx.save();
+                ctx.translate(leaf.x, leaf.y);
+                ctx.rotate(leaf.rotation);
+                ctx.globalAlpha = leaf.opacity * 0.9;
+                ctx.fillStyle = leaf.color;
+                ctx.shadowColor = '#1d3a1d';
+                ctx.shadowBlur = 12;
+
+                const s = leaf.size;
+
+                // draw different leaf shapes
+                if (leaf.shape === 0) {
+                    // simple oval leaf
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, s * 0.6, s * 0.3, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    // vein
+                    ctx.strokeStyle = '#3d5e2b';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-s * 0.5, 0);
+                    ctx.lineTo(s * 0.5, 0);
+                    ctx.stroke();
+                } else if (leaf.shape === 1) {
+                    // pointed leaf (like a beech)
+                    ctx.beginPath();
+                    ctx.moveTo(-s * 0.5, 0);
+                    ctx.quadraticCurveTo(-s * 0.2, -s * 0.5, s * 0.5, 0);
+                    ctx.quadraticCurveTo(-s * 0.2, s * 0.5, -s * 0.5, 0);
+                    ctx.fill();
+                    ctx.strokeStyle = '#2e4f1e';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(-s*0.4, 0);
+                    ctx.lineTo(s*0.4, 0);
+                    ctx.stroke();
+                } else {
+                    // long slender leaf
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, s * 0.7, s * 0.15, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#3d622b';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(-s*0.6, 0);
+                    ctx.lineTo(s*0.6, 0);
+                    ctx.stroke();
+                }
+
+                // subtle edge highlight
+                ctx.shadowBlur = 6;
+                ctx.shadowColor = '#a3d9a3';
+                ctx.restore();
+            }
+
+            // ----- update leaves (motion + mouse interaction) -----
+            function updateLeaves() {
+                for (let leaf of leaves) {
+                    // base drift
+                    leaf.x += leaf.speedX;
+                    leaf.y += leaf.speedY;
+
+                    // gentle wobble / rotation
+                    leaf.rotation += leaf.rotSpeed;
+                    leaf.phase += 0.01;
+                    leaf.x += Math.sin(leaf.phase) * 0.15;
+
+                    // mouse repulsion (sensory interaction)
+                    if (mouse.active) {
+                        const dx = leaf.x - mouse.x;
+                        const dy = leaf.y - mouse.y;
+                        const dist = Math.hypot(dx, dy);
+                        const maxDist = 180;
+                        if (dist < maxDist && dist > 1) {
+                            const force = (1 - dist / maxDist) * 1.8;
+                            const angle = Math.atan2(dy, dx);
+                            leaf.x += Math.cos(angle) * force;
+                            leaf.y += Math.sin(angle) * force;
+                            // slight extra spin
+                            leaf.rotation += 0.008 * (1 - dist / maxDist);
+                        }
+                    }
+
+                    // wrap around edges (with a margin to avoid popping)
+                    const margin = 80;
+                    if (leaf.x > width + margin) leaf.x = -margin;
+                    if (leaf.x < -margin) leaf.x = width + margin;
+                    if (leaf.y > height + margin) leaf.y = -margin;
+                    if (leaf.y < -margin) leaf.y = height + margin;
+
+                    // keep opacity in range
+                    leaf.opacity = 0.65 + 0.35 * Math.sin(leaf.phase * 0.5 + 1);
+                }
+            }
+
+            // ----- render loop -----
+            function animate() {
+                // clear canvas with soft transparent green (for blending with background)
+                ctx.clearRect(0, 0, width, height);
+
+                // draw all leaves
+                for (let leaf of leaves) {
+                    drawLeaf(leaf);
+                }
+
+                // update positions after draw (or before? either)
+                updateLeaves();
+
+                requestAnimationFrame(animate);
+            }
+
+            // ----- mouse tracking for sensory interaction -----
+            function onMouseMove(e) {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                mouse.active = true;
+            }
+
+            function onMouseLeave() {
+                mouse.active = false;
+                mouse.x = -1000;
+                mouse.y = -1000;
+            }
+
+            // also handle touch (for mobile sensory)
+            function onTouchMove(e) {
+                if (e.touches.length > 0) {
+                    mouse.x = e.touches[0].clientX;
+                    mouse.y = e.touches[0].clientY;
+                    mouse.active = true;
+                }
+            }
+
+            function onTouchEnd() {
+                mouse.active = false;
+                mouse.x = -1000;
+                mouse.y = -1000;
+            }
+
+            // ----- setup all events -----
+            function setup() {
+                resizeCanvas();
+                initLeaves();
+
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    // re-init leaves to fill new size smoothly (could preserve, but simple re-init)
+                    initLeaves();
+                });
+
+                // Mouse / pointer
+                window.addEventListener('mousemove', onMouseMove);
+                window.addEventListener('mouseleave', onMouseLeave);
+                // Touch
+                window.addEventListener('touchmove', onTouchMove, { passive: true });
+                window.addEventListener('touchend', onTouchEnd);
+                window.addEventListener('touchcancel', onTouchEnd);
+
+                // start animation
+                animate();
+            }
+
+            // run when DOM is ready
+            if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                setup();
+            } else {
+                document.addEventListener('DOMContentLoaded', setup);
+            }
+        })();
+    </script>
+</body>
+</html>
